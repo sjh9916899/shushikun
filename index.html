@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数学24点挑战</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial Rounded MT Bold', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2575fc;
+            margin-bottom: 20px;
+            font-size: 28px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: #f0f8ff;
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .info-item {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2575fc;
+        }
+        
+        .numbers-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .number-card {
+            width: 70px;
+            height: 90px;
+            background: linear-gradient(145deg, #ff9a9e, #fad0c4);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: #fff;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+            transition: transform 0.2s;
+        }
+        
+        .number-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .instructions {
+            background: #e6f7ff;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #1890ff;
+            text-align: left;
+            line-height: 1.4;
+        }
+        
+        .expression-container {
+            margin-bottom: 20px;
+        }
+        
+        #expression {
+            width: 100%;
+            height: 60px;
+            font-size: 22px;
+            text-align: center;
+            border: 2px solid #2575fc;
+            border-radius: 10px;
+            padding: 10px;
+            background-color: #f9f9f9;
+        }
+        
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .keypad-wide {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+        
+        button {
+            height: 50px;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .num-btn {
+            background: linear-gradient(145deg, #36d1dc, #5b86e5);
+            color: white;
+        }
+        
+        .op-btn {
+            background: linear-gradient(145deg, #ff9a9e, #fecfef);
+            color: white;
+        }
+        
+        .control-btn {
+            background: linear-gradient(145deg, #ffecd2, #fcb69f);
+            color: #333;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(145deg, #42e695, #3bb2b8);
+            color: white;
+            font-size: 18px;
+        }
+        
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .success {
+            background-color: #e6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+        
+        .error {
+            background-color: #fff2f0;
+            color: #ff4d4f;
+            border: 1px solid #ffccc7;
+        }
+        
+        .new-game-btn {
+            background: linear-gradient(145deg, #ff9a9e, #fad0c4);
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            font-size: 18px;
+        }
+        
+        .rules-btn {
+            background: transparent;
+            color: #2575fc;
+            border: 2px solid #2575fc;
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 16px;
+        }
+        
+        .rules-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .rules-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .rules-content h2 {
+            color: #2575fc;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .rules-content ul {
+            text-align: left;
+            margin-left: 20px;
+            line-height: 1.6;
+        }
+        
+        .rules-content li {
+            margin-bottom: 10px;
+        }
+        
+        .close-btn {
+            background: #ff4d4f;
+            color: white;
+            margin-top: 15px;
+            padding: 10px;
+            width: 100%;
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .number-card {
+                width: 60px;
+                height: 80px;
+                font-size: 32px;
+            }
+            
+            button {
+                height: 45px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>数学24点挑战</h1>
+        
+        <div class="game-info">
+            <div class="info-item">时间: <span id="timer">60</span>秒</div>
+            <div class="info-item">得分: <span id="score">0</span></div>
+        </div>
+        
+        <div class="numbers-container">
+            <div class="number-card" id="num1">0</div>
+            <div class="number-card" id="num2">0</div>
+            <div class="number-card" id="num3">0</div>
+            <div class="number-card" id="num4">0</div>
+        </div>
+        
+        <div class="instructions">
+            请使用 + - × ÷ 和括号组成表达式，使结果等于24。每个数字必须使用且只能使用一次。
+        </div>
+        
+        <div class="expression-container">
+            <input type="text" id="expression" placeholder="点击下方按钮输入表达式" readonly>
+        </div>
+        
+        <div class="keypad">
+            <button class="num-btn" data-value="7">7</button>
+            <button class="num-btn" data-value="8">8</button>
+            <button class="num-btn" data-value="9">9</button>
+            <button class="op-btn" data-value="+">+</button>
+            
+            <button class="num-btn" data-value="4">4</button>
+            <button class="num-btn" data-value="5">5</button>
+            <button class="num-btn" data-value="6">6</button>
+            <button class="op-btn" data-value="-">-</button>
+            
+            <button class="num-btn" data-value="1">1</button>
+            <button class="num-btn" data-value="2">2</button>
+            <button class="num-btn" data-value="3">3</button>
+            <button class="op-btn" data-value="*">×</button>
+            
+            <button class="num-btn" data-value="0">0</button>
+            <button class="op-btn" data-value="(">(</button>
+            <button class="op-btn" data-value=")">)</button>
+            <button class="op-btn" data-value="/">÷</button>
+        </div>
+        
+        <div class="keypad-wide">
+            <button class="control-btn" id="clear">C</button>
+            <button class="control-btn" id="backspace">DEL</button>
+            <button class="submit-btn" id="submit" style="grid-column: span 3;">提交答案</button>
+        </div>
+        
+        <div class="message" id="message"></div>
+        
+        <button class="new-game-btn" id="new-game">开始新游戏</button>
+        <button class="rules-btn" id="show-rules">游戏规则</button>
+    </div>
+    
+    <div class="rules-modal" id="rules-modal">
+        <div class="rules-content">
+            <h2>24点游戏规则</h2>
+            <ul>
+                <li>系统会随机生成4个数字（1-13之间）</li>
+                <li>您需要使用这4个数字，通过加(+)、减(-)、乘(×)、除(÷)四则运算</li>
+                <li>每个数字必须使用且只能使用一次</li>
+                <li>运算顺序可以通过括号改变</li>
+                <li>最终计算结果必须等于24</li>
+                <li>您有60秒的时间解答每一题</li>
+                <li>正确解答得10分，连续正确解答有额外奖励</li>
+                <li>使用除法运算会获得技巧加分</li>
+                <li>快速解答会获得速度奖励</li>
+            </ul>
+            <button class="close-btn" id="close-rules">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 游戏状态变量
+            let numbers = [];
+            let currentExpression = '';
+            let score = 0;
+            let timeLeft = 60;
+            let timer;
+            let consecutiveCorrect = 0;
+            let startTime;
+            
+            // DOM元素
+            const numElements = [
+                document.getElementById('num1'),
+                document.getElementById('num2'),
+                document.getElementById('num3'),
+                document.getElementById('num4')
+            ];
+            const expressionInput = document.getElementById('expression');
+            const timerElement = document.getElementById('timer');
+            const scoreElement = document.getElementById('score');
+            const messageElement = document.getElementById('message');
+            const newGameBtn = document.getElementById('new-game');
+            const showRulesBtn = document.getElementById('show-rules');
+            const rulesModal = document.getElementById('rules-modal');
+            const closeRulesBtn = document.getElementById('close-rules');
+            
+            // 初始化游戏
+            initGame();
+            
+            // 按钮事件监听
+            document.querySelectorAll('.num-btn, .op-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (timeLeft <= 0) return;
+                    
+                    const value = this.getAttribute('data-value');
+                    currentExpression += value;
+                    expressionInput.value = currentExpression;
+                });
+            });
+            
+            document.getElementById('clear').addEventListener('click', function() {
+                currentExpression = '';
+                expressionInput.value = '';
+                clearMessage();
+            });
+            
+            document.getElementById('backspace').addEventListener('click', function() {
+                currentExpression = currentExpression.slice(0, -1);
+                expressionInput.value = currentExpression;
+                clearMessage();
+            });
+            
+            document.getElementById('submit').addEventListener('click', checkAnswer);
+            
+            newGameBtn.addEventListener('click', initGame);
+            
+            showRulesBtn.addEventListener('click', function() {
+                rulesModal.style.display = 'flex';
+            });
+            
+            closeRulesBtn.addEventListener('click', function() {
+                rulesModal.style.display = 'none';
+            });
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(event) {
+                if (event.target === rulesModal) {
+                    rulesModal.style.display = 'none';
+                }
+            });
+            
+            // 初始化游戏
+            function initGame() {
+                // 生成4个随机数字
+                numbers = [];
+                for (let i = 0; i < 4; i++) {
+                    numbers.push(Math.floor(Math.random() * 13) + 1);
+                }
+                
+                // 更新数字显示
+                numbers.forEach((num, index) => {
+                    numElements[index].textContent = num;
+                });
+                
+                // 重置状态
+                currentExpression = '';
+                expressionInput.value = '';
+                timeLeft = 60;
+                timerElement.textContent = timeLeft;
+                clearMessage();
+                
+                // 停止之前的计时器
+                if (timer) clearInterval(timer);
+                
+                // 开始新计时器
+                startTime = new Date();
+                timer = setInterval(function() {
+                    timeLeft--;
+                    timerElement.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        showMessage('时间到！游戏结束。', 'error');
+                    }
+                }, 1000);
+                
+                // 更新按钮文本
+                newGameBtn.textContent = '重新开始';
+            }
+            
+            // 检查答案
+            function checkAnswer() {
+                if (timeLeft <= 0) {
+                    showMessage('时间已到，请开始新游戏！', 'error');
+                    return;
+                }
+                
+                if (!currentExpression) {
+                    showMessage('请输入表达式！', 'error');
+                    return;
+                }
+                
+                // 验证是否使用了所有数字
+                const usedNumbers = [];
+                const numberCount = {};
+                
+                // 统计表达式中使用的数字
+                const numberRegex = /\d+/g;
+                let match;
+                while ((match = numberRegex.exec(currentExpression)) !== null) {
+                    const num = parseInt(match[0]);
+                    usedNumbers.push(num);
+                    numberCount[num] = (numberCount[num] || 0) + 1;
+                }
+                
+                // 检查是否使用了所有数字且每个数字只使用一次
+                const originalNumberCount = {};
+                numbers.forEach(num => {
+                    originalNumberCount[num] = (originalNumberCount[num] || 0) + 1;
+                });
+                
+                let validNumbers = true;
+                for (const num in originalNumberCount) {
+                    if (originalNumberCount[num] !== numberCount[num]) {
+                        validNumbers = false;
+                        break;
+                    }
+                }
+                
+                if (!validNumbers) {
+                    showMessage('必须使用所有4个数字，且每个数字只能使用一次！', 'error');
+                    return;
+                }
+                
+                // 计算表达式结果
+                try {
+                    // 安全地计算表达式
+                    const result = evaluateExpression(currentExpression);
+                    
+                    if (Math.abs(result - 24) < 0.0001) { // 处理浮点数精度问题
+                        // 计算用时
+                        const endTime = new Date();
+                        const timeUsed = Math.floor((endTime - startTime) / 1000);
+                        
+                        // 计算得分
+                        let points = 10;
+                        let bonusMessage = '';
+                        
+                        // 连续正确奖励
+                        consecutiveCorrect++;
+                        if (consecutiveCorrect >= 2) {
+                            points += 5;
+                            bonusMessage += `连续正确 +5分 `;
+                        }
+                        
+                        // 速度奖励
+                        if (timeUsed < 30) {
+                            points += 5;
+                            bonusMessage += `快速解答 +5分 `;
+                        }
+                        
+                        // 除法技巧奖励
+                        if (currentExpression.includes('/')) {
+                            points += 2;
+                            bonusMessage += `使用除法 +2分 `;
+                        }
+                        
+                        score += points;
+                        scoreElement.textContent = score;
+                        
+                        showMessage(`正确！答案正确。+${points}分 ${bonusMessage}`, 'success');
+                        
+                        // 1秒后开始新题目
+                        setTimeout(initGame, 1500);
+                    } else {
+                        showMessage(`错误！计算结果为 ${result}，不是24。`, 'error');
+                        consecutiveCorrect = 0;
+                    }
+                } catch (error) {
+                    showMessage('表达式无效，请检查后重新输入！', 'error');
+                    consecutiveCorrect = 0;
+                }
+            }
+            
+            // 安全计算表达式
+            function evaluateExpression(expr) {
+                // 简单的表达式验证
+                if (/[^0-9+\-*/().]/.test(expr)) {
+                    throw new Error('非法字符');
+                }
+                
+                // 使用Function构造器计算表达式
+                // 注意：在实际生产环境中，可能需要更安全的表达式求值方法
+                try {
+                    return Function(`"use strict"; return (${expr})`)();
+                } catch (e) {
+                    throw new Error('表达式计算错误');
+                }
+            }
+            
+            // 显示消息
+            function showMessage(text, type) {
+                messageElement.textContent = text;
+                messageElement.className = 'message ' + type;
+            }
+            
+            // 清除消息
+            function clearMessage() {
+                messageElement.textContent = '';
+                messageElement.className = 'message';
+            }
+        });
+    </script>
+</body>
+</html>
